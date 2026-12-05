@@ -133,7 +133,9 @@
     strike(target, { color = '#C0503A', width = 10 } = {}) {
       const ln = el('div', null, target); css(ln, { position: 'absolute', left: 0, right: 0, top: '52%', height: width, background: color, borderRadius: width, transformOrigin: 'right center', transform: 'scaleX(0)' });
       if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
-      return { el: ln, draw(p) { ln.style.transform = `scaleX(${clamp(p)})`; } };
+      // الخط على عرض النص نفسه مو عرض الصندوق كله
+      const fit = () => { if (ln.__fit) return; const rg = document.createRange(); rg.selectNodeContents(target); const a = rg.getBoundingClientRect(), b = target.getBoundingClientRect(); if (a.width > 4) { ln.style.left = (a.left - b.left - 8) + 'px'; ln.style.right = (b.right - a.right - 8) + 'px'; ln.__fit = 1; } };
+      return { el: ln, draw(p) { if (p > 0) fit(); ln.style.transform = `scaleX(${clamp(p)})`; } };
     },
     // ساعة بعقارب: update(t) يمشّي العقرب. speed دورات بالثانية
     clock(parent, { x = 390, y = 380, size = 300, speed = 0.6 } = {}) {
